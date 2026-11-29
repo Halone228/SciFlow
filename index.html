@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SciFlow — научная платформа кафедры | v0.7</title>
+<style>
+:root{
+  --nav:#f5f7ff;--nav2:#eef2ff;--blue:#5278f6;--bg:#f6f8fd;--card:#ffffff;
+  --ink:#253252;--muted:#8792aa;--line:#e9edf7;--green:#16b982;--purple:#8a63f6;
+  --orange:#ed9c3b;--red:#e05263;--shadow:0 10px 30px rgba(50,76,145,.07)
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 78% 0%,#eef2ff 0,transparent 38%),var(--bg);
+  color:var(--ink);
+  font:14px Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex}
+
+/* Sidebar */
+.sidebar{
+  width:244px;flex-shrink:0;
+  background:linear-gradient(180deg,var(--card) 0%,var(--nav) 100%);
+  color:#53617e;border-right:1px solid var(--line);
+  padding:22px 15px;display:flex;flex-direction:column;
+  box-shadow:8px 0 30px rgba(42,67,130,.025);
+}
+.brand{display:flex;gap:10px;align-items:center;padding:0 9px 24px}
+.logo{
+  width:38px;height:38px;border-radius:13px;
+  background:linear-gradient(140deg,#88b0ff,#4870f4);
+  box-shadow:0 7px 16px #5278f633;
+  display:grid;place-items:center;font-size:17px;color:#fff;font-weight:800;flex-shrink:0;
+}
+.brand b{font-size:19px;display:block;color:var(--ink);letter-spacing:-.4px}
+.brand small{font-size:9.5px;color:var(--muted)}
+.role-card{
+  background:linear-gradient(135deg,#eef3ff,#f5f2ff);
+  border:1px solid #dfe7fd;border-radius:13px;padding:10px 12px;margin-bottom:16px;
+}
+.role-card .rc-tag{
+  display:inline-block;font-size:9px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;padding:3px 7px;border-radius:20px;
+  background:#5278f6;color:#fff;margin-bottom:5px;
+}
+.role-card .rc-tag.teacher{background:#16b982}
+.role-card .rc-tag.coord{background:#8a63f6}
+.role-card .rc-tag.admin{background:#ed9c3b}
+.role-card b{display:block;font-size:12px;color:#1d2f5d}
+.role-card small{display:block;font-size:10px;color:#6f7fa3;margin-top:2px}
+.nav{display:grid;gap:5px}
+.nav button{
+  border:0;background:none;color:#6e7c9b;text-align:left;
+  padding:11px 12px;border-radius:12px;display:flex;gap:11px;align-items:center;
+  font-size:12.5px;transition:.16s;
+}
+.nav button:hover{background:#eef2ff;color:#4169e8}
+.nav button.active{
+  background:linear-gradient(100deg,#e9efff,#f2f4ff);
+  color:#3b63e6;box-shadow:inset 3px 0 #5278f6;font-weight:700;
+}
+.nav .ico{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.nav .cnt{
+  margin-left:auto;font-size:10px;font-weight:700;padding:2px 7px;border-radius:12px;
+  background:#eef2ff;color:#4a6ce6;
+}
+.promo{
+  margin-top:auto;background:linear-gradient(145deg,#eef3ff,#f7f2ff);
+  border:1px solid #e5eafd;border-radius:16px;color:#4c68b8;padding:14px;text-align:center;
+}
+.promo b{display:block;font-size:11px;margin:5px 0}
+.promo small{font-size:9.5px;color:#7e8cab;line-height:1.4;display:block}
+
+/* Main */
+.main{min-width:0;flex:1;padding:0 28px 38px;max-width:1680px;margin:0 auto}
+.top{min-height:68px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0}
+.search{
+  background:var(--card);border:1px solid var(--line);border-radius:13px;height:40px;
+  display:flex;align-items:center;padding:0 14px;gap:8px;max-width:440px;flex:1;
+  color:var(--muted);box-shadow:0 4px 15px #2e4a8b08;min-width:160px;
+}
+.search input{border:0;outline:0;width:100%;font-size:12.5px;background:transparent;color:var(--ink)}
+.topright{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top select,.ghost{
+  background:var(--card);border:1px solid var(--line);border-radius:11px;
+  padding:9px 11px;color:var(--ink);font-size:12px;box-shadow:0 4px 12px #2e4a8b06;
+}
+.top select{font-weight:600;max-width:270px}
+.ghost:hover{border-color:#c9d6f8;color:var(--blue)}
+
+/* Welcome Hero */
+.welcome-hero{
+  position:relative;overflow:hidden;min-height:168px;padding:28px 32px;
+  border-radius:22px;
+  background:linear-gradient(112deg,#dfe8ff 0%,#ceddff 50%,#7ea2ff 100%);
+  box-shadow:0 12px 30px #5277d51a;margin:4px 0 18px;color:#11285e;
+}
+.welcome-hero:before,.welcome-hero:after{
+  content:"";position:absolute;border-radius:50%;border:1px solid #ffffff66;
+  width:340px;height:340px;right:100px;top:-190px;pointer-events:none;
+}
+.welcome-hero:after{width:250px;height:250px;right:20px;top:-135px}
+.welcome-hero>div:first-child{position:relative;z-index:1;max-width:740px}
+.eyebrow{font-size:10px;letter-spacing:1.8px;color:#3d63c4;font-weight:800;text-transform:uppercase}
+.welcome-hero h1{font-size:26px;letter-spacing:-.6px;margin:10px 0 6px;line-height:1.18}
+.welcome-hero p{font-size:14px;color:#27447d;margin:0 0 14px}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap}
+.today-chip{
+  display:inline-flex;align-items:center;gap:6px;background:#ffffffb8;
+  border:1px solid #ffffffd0;padding:7px 12px;border-radius:30px;font-size:11.5px;color:#20407a;font-weight:600;
+}
+.hero-orbit{
+  position:absolute;right:6%;top:14px;width:155px;height:145px;
+  display:grid;place-items:center;color:#ffffffcc;font-size:96px;pointer-events:none;
+}
+
+/* Panels & Cards */
+.panel,.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:18px;
+}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:0 0 16px}
+.kpi{padding:15px 16px;display:flex;align-items:center;gap:12px}
+.kico{
+  width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  font-size:18px;background:#eaf0ff;color:#3972f4;flex-shrink:0;
+}
+.kpi:nth-child(2) .kico{background:#f2eaff;color:var(--purple)}
+.kpi:nth-child(3) .kico{background:#e5fbf2;color:var(--green)}
+.kpi:nth-child(4) .kico{background:#fff2e5;color:var(--orange)}
+.kpi strong{font-size:21px;display:block;letter-spacing:-.5px;color:var(--ink)}
+.kpi small{font-size:10.5px;color:var(--muted)}
+
+.dashboard-layout{
+  display:grid;grid-template-columns:minmax(300px,1.06fr) minmax(320px,1.12fr) minmax(250px,.84fr);
+  gap:14px;align-items:start;
+}
+.dashboard-left,.dashboard-center,.dashboard-right{display:grid;gap:14px;min-width:0}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.panelhead h2{font-size:15px;font-weight:750;color:var(--ink);margin:0}
+.muted{color:var(--muted);font-size:11px}
+
+/* Buttons & Pills */
+.btn{
+  border:0;background:linear-gradient(135deg,#6488fa,#4b6fe9);color:#fff;
+  border-radius:11px;padding:9px 14px;font-size:12px;font-weight:650;
+  box-shadow:0 5px 13px #5278f629;
+}
+.btn.soft{background:#eef2ff;color:#4366df;box-shadow:none}
+.btn.danger{background:#fff0f1;color:#d74d5d;box-shadow:none}
+.btn.sm{padding:6px 10px;font-size:11px;border-radius:9px}
+.text-action{border:0;background:transparent;color:var(--blue);font-size:12px;font-weight:650}
+.pill{
+  display:inline-block;background:#e7f8f0;color:#119465;border-radius:20px;
+  padding:4px 9px;font-size:10px;font-weight:700;white-space:nowrap;
+}
+.pill.orange{background:#fff2e5;color:#cc7a1d}
+.pill.purple{background:#f2eaff;color:#7a4ed4}
+.pill.blue{background:#eaf0ff;color:#3563eb}
+.pill.red{background:#ffecee;color:#d44455}
+
+/* Calendar */
+.cal-controls{display:flex;align-items:center;gap:7px;font-size:12px}
+.cal-controls b{text-transform:capitalize;color:var(--ink)}
+.cal-arrow{
+  width:28px;height:28px;border:1px solid var(--line);border-radius:50%;
+  background:var(--card);color:var(--ink);font-size:18px;line-height:1;
+}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.calendar-grid .weekday{font-size:10.5px;color:var(--muted);padding:6px 0}
+.cal-day{
+  position:relative;justify-self:center;width:36px;height:36px;border:0;border-radius:50%;
+  background:transparent;color:var(--ink);font-size:12px;
+}
+.cal-day:hover{background:#edf2ff}
+.cal-day.today{outline:1.5px solid var(--blue);color:var(--blue);font-weight:700}
+.cal-day.chosen{background:var(--blue);color:#fff;outline:0;box-shadow:0 5px 12px #5278f644}
+.cal-day i{
+  position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:4.5px;height:4.5px;border-radius:50%;background:var(--purple);
+}
+.cal-day.chosen i{background:#fff}
+.cal-empty{height:36px}
+.cal-selected{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:12px}
+.cal-event{display:flex;align-items:center;gap:8px;padding:6px 0}
+.cal-event span:last-child{display:grid;gap:2px}
+.cal-event small{color:var(--muted);font-size:10px}
+.event-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+.event-dot.orange{background:var(--orange)}
+.calendar-full .cal-day{width:46px;height:42px;border-radius:12px}
+
+/* Rows & Lists */
+.taskrow,.eventrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.taskrow:first-of-type,.eventrow:first-of-type{border-top:0}
+.datechip{
+  width:44px;min-width:44px;padding:6px 4px;border-radius:11px;
+  background:#eaf0ff;color:var(--blue);text-align:center;font-size:9.5px;font-weight:700;
+}
+.datechip.green{background:#e5fbf2;color:#119465}
+.datechip b{display:block;font-size:16px;line-height:1.1}
+.rowinfo{min-width:0;flex:1}
+.rowinfo b{font-size:12px;display:block;color:var(--ink)}
+.rowinfo small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.task-check{
+  width:22px;height:22px;border-radius:50%;border:1.8px solid #b5c3e0;background:transparent;
+  display:grid;place-items:center;font-size:12px;color:#fff;flex-shrink:0;padding:0;
+}
+.task-check.done{background:var(--green);border-color:var(--green)}
+.task-footer{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:12px 0 6px}
+.progress-track{height:7px;background:#e9eefb;border-radius:9px;overflow:hidden;margin-bottom:13px}
+.progress-track i{display:block;height:100%;background:linear-gradient(90deg,#5278f6,#88a4ff);border-radius:9px}
+
+/* Activity Ring */
+.activity-content,.analytics-ring{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:4px 0 10px}
+.activity-ring{
+  width:116px;height:116px;flex-shrink:0;border-radius:50%;position:relative;display:grid;place-items:center;
+}
+.activity-ring:before{
+  content:attr(data-value);position:absolute;width:86px;height:86px;border-radius:50%;
+  background:var(--card);display:grid;place-items:center;color:var(--ink);
+  font-size:21px;font-weight:800;box-shadow:inset 0 0 0 1px var(--line);
+}
+.activity-legend{display:grid;gap:9px;flex:1;min-width:140px}
+.activity-legend div{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:11.5px}
+.activity-legend span{display:flex;align-items:center;gap:7px;color:var(--muted)}
+.activity-legend span:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dot)}
+.activity-legend b{color:var(--ink)}
+.activity-note{
+  background:#edf2ff;border-radius:12px;padding:10px 12px;color:#3263d6;font-size:11.5px;font-weight:700;margin-top:8px;
+}
+.activity-note small{display:block;font-weight:400;color:#6078ad;margin-top:3px;font-size:10px}
+
+/* Notifications & Goal card */
+.notice{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);font-size:11.5px}
+.notice:first-child{border-top:0}
+.notice-bullet{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:5px;flex-shrink:0}
+.notice-bullet.orange{background:var(--orange)}
+.notice b{display:block;color:var(--ink);line-height:1.35}
+.notice small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.notif-count{
+  display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;
+  background:var(--red);color:#fff;font-size:10px;margin-left:5px;
+}
+.goal-card{
+  border:1px solid #dce5ff;border-radius:18px;
+  background:linear-gradient(145deg,#e7edff,#f7f8ff);padding:18px;
+}
+.goal-card h2{font-size:17px;line-height:1.3;margin:6px 0 8px;color:#14295d}
+.goal-card p{font-size:11.5px;color:#5a6e98;line-height:1.45;margin:0 0 14px}
+
+/* Tables & Pages */
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 14px;flex-wrap:wrap}
+.pagehead h1{font-size:23px;margin:0;letter-spacing:-.5px;color:var(--ink)}
+.pagehead p{font-size:11.5px;color:var(--muted);margin:4px 0 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters input,.filters select{
+  border:1px solid var(--line);background:var(--card);border-radius:10px;
+  padding:8px 11px;font-size:12px;color:var(--ink);
+}
+.tablewrap{overflow:auto;border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:12px 11px;border-bottom:1px solid var(--line);font-size:12px}
+th{color:var(--muted);font-weight:700;background:#f7f8fd;font-size:11px}
+tbody tr:hover{background:#fafbff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.content{margin-top:14px}
+.statline{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.bar{height:7px;width:100%;background:#edf1f8;border-radius:6px;overflow:hidden;margin:4px 0 11px}
+.bar i{height:100%;display:block;background:var(--blue);border-radius:6px}
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:12.5px}
+
+/* Scope banner */
+.scope-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:#eef3ff;border:1px solid #d9e4ff;border-radius:13px;padding:10px 14px;
+  margin-bottom:14px;font-size:12px;color:#274485;
+}
+.scope-banner b{color:#152c63}
+
+/* Modals & Toast */
+.modalback{
+  position:fixed;inset:0;background:#101b3b77;display:none;
+  align-items:center;justify-content:center;padding:15px;z-index:20;
+}
+.modalback.open{display:flex}
+.modal{
+  background:var(--card);border-radius:20px;padding:22px;width:min(520px,100%);
+  max-height:90vh;overflow:auto;box-shadow:0 20px 70px #101b3b44;
+}
+.modal h2{font-size:18px;margin:0 0 12px;color:var(--ink)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:grid;gap:5px}
+.field.full{grid-column:1/-1}
+.field label{font-size:10.5px;color:var(--muted);font-weight:600}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;
+  font-size:12px;color:var(--ink);background:var(--card);
+}
+.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.demo-acc-grid{display:grid;gap:7px;margin-top:12px}
+.demo-acc-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border:1px solid var(--line);background:#f8faff;border-radius:11px;padding:9px 12px;
+  text-align:left;color:var(--ink);font-size:12px;
+}
+.demo-acc-btn:hover{border-color:var(--blue);background:#eef3ff}
+.toast{
+  position:fixed;bottom:18px;right:18px;background:#14265c;color:#fff;
+  padding:11px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;
+  font-size:12px;z-index:30;box-shadow:0 10px 26px rgba(20,38,92,.3);
+}
+.toast.show{opacity:1}
+
+/* Dark theme adjustments */
+body.night{
+  --nav:#121c33;--nav2:#0d1629;--bg:#0d1527;--card:#17233d;--ink:#eaf0ff;--muted:#90a1c7;--line:#28385c;
+  background:#0d1527;
+}
+body.night th{background:#121d34}
+body.night tbody tr:hover{background:#1c2b4a}
+body.night .role-card,body.night .scope-banner,body.night .promo{background:#1c2b4a;border-color:#2d406b;color:#dce6ff}
+body.night .role-card b,body.night .scope-banner b{color:#fff}
+body.night .goal-card{background:linear-gradient(145deg,#1d2e54,#162340);border-color:#2c4070}
+body.night .goal-card h2{color:#fff}
+body.night .goal-card p{color:#a9badf}
+
+@media(max-width:1180px){
+  .dashboard-layout{grid-template-columns:1fr 1fr}
+  .dashboard-right{grid-column:1/-1;grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  .sidebar{width:64px;padding:16px 7px}
+  .brand{padding:0 5px 18px}
+  .brand>div:last-child,.navlabel,.cnt,.promo,.role-card{display:none}
+  .nav button{justify-content:center;padding:12px 0}
+  .main{padding:0 12px 24px}
+  .welcome-hero{padding:22px 18px;min-height:150px}
+  .welcome-hero h1{font-size:20px}
+  .hero-orbit{display:none}
+  .dashboard-layout,.dashboard-right,.two{grid-template-columns:1fr}
+  .dashboard-right{grid-column:auto}
+  .formgrid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .top select{max-width:210px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">SF</div>
+      <div><b>SciFlow</b><small>Сервер кафедры · v0.7</small></div>
+    </div>
+    <div class="role-card" id="roleCard"></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="promo">
+      <b>Локальный контур вуза</b>
+      <small>Авторизация по ролям · БД на сервере кафедры</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="search">⌕ <input id="globalSearch" placeholder="Поиск в доступных разделах..."></div>
+      <div class="topright">
+        <button class="ghost" onclick="openLoginModal()" title="Вход по логину и паролю">🔑 Вход</button>
+        <button class="ghost" onclick="toggleTheme()" title="Сменить тему">☼</button>
+        <select id="accountSelect" aria-label="Выбор аккаунта"></select>
+      </div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+
+<!-- Record modal -->
+<div class="modalback" id="modalback">
+  <div class="modal">
+    <h2 id="modalTitle">Добавить запись</h2>
+    <form id="recordForm">
+      <div class="formgrid" id="formFields"></div>
+      <div class="modalfoot">
+        <button type="button" class="btn soft" onclick="closeModal()">Отмена</button>
+        <button class="btn" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Demo Auth modal (login + password) -->
+<div class="modalback" id="loginModal">
+  <div class="modal">
+    <h2>Вход в систему SciFlow</h2>
+    <p class="muted" style="margin-top:0">Доступ разграничен по ролям. В демо можно войти по логину/паролю или выбрать учётную запись в 1 клик:</p>
+    <form id="loginForm" class="formgrid">
+      <div class="field"><label>Логин</label><input id="loginUser" value="sitkevich_al" required></div>
+      <div class="field"><label>Пароль</label><input id="loginPass" type="password" value="••••••••" required></div>
+      <div class="field full"><button class="btn" type="submit" style="width:100%">Войти в кабинет</button></div>
+    </form>
+    <div class="demo-acc-grid" id="demoAccounts"></div>
+    <div class="modalfoot"><button type="button" class="btn soft" onclick="closeLoginModal()">Закрыть</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================================
+ * SciFlow v0.7 — Многопользовательская ролевая модель (RBAC) + изоляция данных
+ * Роли: Преподаватель (несколько разных), Студент, Координатор по науке, Админ
+ * ============================================================================ */
+
+const ACCOUNTS = [
+  {
+    id: 'teacher_1',
+    login: 'sitkevich_al',
+    role: 'Преподаватель',
+    roleTag: 'teacher',
+    name: 'Ситкевич А. Л.',
+    fullName: 'Ситкевич Анастасия Леонидовна',
+    subtitle: 'Ст. преподаватель · Каф. теоретической физики',
+    selectLabel: 'Преподаватель: Ситкевич А. Л.',
+    allowed: ['Главная','Проекты','Студенты','Задачи и дедлайны','Консультации','Публикации','Конференции','Календарь','Уведомления'],
+    canEdit: ['Проекты','Студенты','Задачи и дедлайны','Консультации','Публикации','Календарь'],
+    canDelete: ['Проекты','Задачи и дедлайны','Консультации','Публикации','Календарь'],
+    scopeNote: 'Показаны только ваши закреплённые студенты, их курсовые/дипломы, задачи и публикации.'
+  },
+  {
+    id: 'teacher_2',
+    login: 'ivanov_an',
+    role: 'Преподаватель',
+    roleTag: 'teacher',
+    name: 'Иванов А. Н.',
+    fullName: 'Иванов Александр Николаевич',
+    subtitle: 'Доцент · Каф. информационных систем',
+    selectLabel: 'Преподаватель: Иванов А. Н.',
+    allowed: ['Главная','Проекты','Студенты','Задачи и дедлайны','Консультации','Публикации','Конференции','Календарь','Уведомления'],
+    canEdit: ['Проекты','Студенты','Задачи и дедлайны','Консультации','Публикации','Календарь'],
+    canDelete: ['Проекты','Задачи и дедлайны','Консультации','Публикации','Календарь'],
+    scopeNote: 'Показаны только студенты и научные работы доцента А. Н. Иванова (данные изолированы от других преподавателей).'
+  },
+  {
+    id: 'student_1',
+    login: 'sokolova_m',
+    role: 'Студент',
+    roleTag: 'student',
+    name: 'Соколова Мария',
+    fullName: 'Соколова Мария Дмитриевна',
+    subtitle: 'Студент 3 курса · Рук.: Ситкевич А. Л.',
+    selectLabel: 'Студент: Соколова Мария (3 курс)',
+    supervisor: 'Ситкевич А. Л.',
+    allowed: ['Главная','Проекты','Задачи и дедлайны','Консультации','Публикации','Конференции','Календарь','Уведомления'],
+    canEdit: ['Консультации','Публикации'],
+    canDelete: [],
+    scopeNote: 'Личный кабинет студента: только ваши работы, выданные задания, консультации и публикации. Списки других студентов и аналитика кафедры скрыты.'
+  },
+  {
+    id: 'coordinator',
+    login: 'petrova_nv',
+    role: 'Координатор по науке',
+    roleTag: 'coord',
+    name: 'Петрова Н. В.',
+    fullName: 'Петрова Наталья Викторовна',
+    subtitle: 'Координатор НИРС кафедры и факультета',
+    selectLabel: 'Координатор по науке: Петрова Н. В.',
+    allowed: ['Главная','Аналитика','Проекты','Публикации','Конференции','Студенты','Преподаватели','Календарь','Уведомления'],
+    canEdit: ['Конференции','Календарь','Публикации'],
+    canDelete: ['Конференции','Календарь'],
+    scopeNote: 'Сводный контур НИРС: видны показатели, работы и публикации всех преподавателей и студентов кафедры. Личные консультации и системные настройки скрыты.'
+  },
+  {
+    id: 'admin',
+    login: 'admin_kaf',
+    role: 'Администратор',
+    roleTag: 'admin',
+    name: 'Администратор БД',
+    fullName: 'Системный администратор кафедры',
+    subtitle: 'Управление сервером, ролями и учётными записями',
+    selectLabel: 'Администратор: Сервер кафедры',
+    allowed: ['Главная','Студенты','Преподаватели','Проекты','Аналитика','Уведомления','Настройки'],
+    canEdit: ['Студенты','Преподаватели','Проекты'],
+    canDelete: ['Студенты','Преподаватели','Проекты'],
+    scopeNote: 'Панель администрирования: управление учётными записями, правами доступа и локальной БД кафедры. Учебная переписка и личные консультации скрыты.'
+  }
+];
+
+const ALL_SECTIONS = [
+  ['Главная','⌂'],
+  ['Проекты','▣'],
+  ['Задачи и дедлайны','✓'],
+  ['Консультации','⚯'],
+  ['Публикации','▤'],
+  ['Конференции','✦'],
+  ['Календарь','▦'],
+  ['Студенты','♙'],
+  ['Преподаватели','♟'],
+  ['Аналитика','▥'],
+  ['Уведомления','🔔'],
+  ['Настройки','⚙']
+];
+
+const SEED_KEY = 'sciflow-data-v07';
+const SEED = {
+  'Проекты': [
+    {name:'Виртуальная лаборатория теплообменных аппаратов (КР)', owner:'Ситкевич А. Л.', student:'Соколова Мария', unit:'Компьютерная физика · КР2', status:'В работе', progress:78},
+    {name:'Моделирование лазерно-плазменной обработки (Диплом)', owner:'Ситкевич А. Л.', student:'Орлов Илья', unit:'Компьютерная физика · ВКР', status:'На проверке', progress:90},
+    {name:'Цифровой двойник выпарной установки (КР)', owner:'Ситкевич А. Л.', student:'Ковалёв Артём', unit:'Теплоэнергетика · КР1', status:'В работе', progress:55},
+    {name:'Нейросетевой анализ изображений микроскопии (ВКР)', owner:'Иванов А. Н.', student:'Белова Анна', unit:'Информатика · ВКР', status:'Завершён', progress:100},
+    {name:'Система рекомендаций для научных публикаций (КР)', owner:'Иванов А. Н.', student:'Громов Денис', unit:'Информатика · КР2', status:'План', progress:22}
+  ],
+  'Задачи и дедлайны': [
+    {name:'Сдать 2-ю главу курсовой (расчёт K и ΔP)', owner:'Ситкевич А. Л.', student:'Соколова Мария', unit:'Виртуальная лаборатория', date:'2026-12-03', priority:'Высокий', status:'В работе'},
+    {name:'Проверить оформление задания Ф 20-046', owner:'Ситкевич А. Л.', student:'Орлов Илья', unit:'Лазерно-плазменная обработка', date:'2026-12-05', priority:'Средний', status:'Ожидает'},
+    {name:'Подготовить тезисы на форум «Новые горизонты»', owner:'Ситкевич А. Л.', student:'Соколова Мария', unit:'Публикация к форуму', date:'2026-12-01', priority:'Высокий', status:'Выполнена'},
+    {name:'Загрузить датасет и метрики точности модели', owner:'Иванов А. Н.', student:'Белова Анна', unit:'Нейросетевой анализ', date:'2026-12-04', priority:'Средний', status:'В работе'},
+    {name:'Согласовать архитектуру БД прототипа', owner:'Иванов А. Н.', student:'Громов Денис', unit:'Система рекомендаций', date:'2026-12-09', priority:'Низкий', status:'Ожидает'}
+  ],
+  'Консультации': [
+    {name:'Разбор расчётного модуля и графиков КР', owner:'Ситкевич А. Л.', student:'Соколова Мария', unit:'Ауд. 214 / онлайн', date:'2026-12-02', status:'Подтверждена'},
+    {name:'Предзащита презентации к конкурсу «ИнНаСтарт»', owner:'Ситкевич А. Л.', student:'Орлов Илья', unit:'Ауд. 214', date:'2026-12-06', status:'Запланирована'},
+    {name:'Ревью кода и выбор метрик нейросети', owner:'Иванов А. Н.', student:'Белова Анна', unit:'Ауд. 308', date:'2026-12-04', status:'Подтверждена'}
+  ],
+  'Публикации': [
+    {name:'Интерактивное 3D-моделирование теплообменников в учебном процессе', owner:'Ситкевич А. Л.', student:'Соколова Мария', unit:'Форум «Новые горизонты» · РИНЦ', date:'2026', status:'Опубликована'},
+    {name:'Автоматизация обработки спектров лазерного воздействия', owner:'Ситкевич А. Л.', student:'Орлов Илья', unit:'Вестник ГрГУ', date:'2026', status:'На рецензии'},
+    {name:'Сравнение моделей теплопередачи в выпарных установках', owner:'Ситкевич А. Л.', student:'Ковалёв Артём', unit:'Сборник НИРС', date:'2026', status:'Черновик'},
+    {name:'Применение CNN для классификации микроструктур', owner:'Иванов А. Н.', student:'Белова Анна', unit:'Информатика и образование', date:'2026', status:'Опубликована'}
+  ],
+  'Конференции': [
+    {name:'Конкурс стартап-проектов «ИнНаСтарт»', owner:'ГрГУ им. Янки Купалы', student:'Общее', unit:'Главный корпус', date:'2026-12-10', status:'Регистрация открыта'},
+    {name:'Международный форум «Новые горизонты»', owner:'Оргкомитет форума', student:'Общее', unit:'Гибридный формат', date:'2026-12-18', status:'Приём тезисов'},
+    {name:'Республиканская конференция студентов и аспирантов', owner:'Минобразования РБ', student:'Общее', unit:'г. Гродно', date:'2027-01-22', status:'Планируется'}
+  ],
+  'Календарь': [
+    {name:'Научный семинар кафедры по НИРС', owner:'Ситкевич А. Л.', student:'Общее', unit:'Кафедра ТФиТ · ауд. 214', date:'2026-12-04', status:'Мероприятие'},
+    {name:'Срок подачи сводки публикаций координатору', owner:'Петрова Н. В.', student:'Общее', unit:'Факультет', date:'2026-12-12', status:'Дедлайн'},
+    {name:'Защита лабораторных прототипов', owner:'Иванов А. Н.', student:'Общее', unit:'Ауд. 308', date:'2026-12-08', status:'Встреча'}
+  ],
+  'Студенты': [
+    {name:'Соколова Мария', owner:'Ситкевич А. Л.', student:'Соколова Мария', unit:'3 курс · КФ-231', date:'sokolova_m@grsu.by', status:'Активен'},
+    {name:'Орлов Илья', owner:'Ситкевич А. Л.', student:'Орлов Илья', unit:'4 курс · КФ-221', date:'orlov_i@grsu.by', status:'Активен'},
+    {name:'Ковалёв Артём', owner:'Ситкевич А. Л.', student:'Ковалёв Артём', unit:'3 курс · ТЭ-231', date:'kovalev_a@grsu.by', status:'Активен'},
+    {name:'Белова Анна', owner:'Иванов А. Н.', student:'Белова Анна', unit:'4 курс · ИС-221', date:'belova_a@grsu.by', status:'Активен'},
+    {name:'Громов Денис', owner:'Иванов А. Н.', student:'Громов Денис', unit:'3 курс · ИС-231', date:'gromov_d@grsu.by', status:'Активен'}
+  ],
+  'Преподаватели': [
+    {name:'Ситкевич Анастасия Леонидовна', owner:'Ст. преподаватель', student:'—', unit:'Каф. теоретической физики и теплотехники', date:'sitkevich_al@grsu.by', status:'Активен'},
+    {name:'Иванов Александр Николаевич', owner:'Доцент', student:'—', unit:'Каф. информационных систем', date:'ivanov_an@grsu.by', status:'Активен'},
+    {name:'Петрова Наталья Викторовна', owner:'Координатор по науке', student:'—', unit:'Научный сектор факультета', date:'petrova_nv@grsu.by', status:'Активен'}
+  ]
+};
+
+function safeGet(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+function safeRemove(k) { try { localStorage.removeItem(k); } catch(e) {} }
+
+let data;
+try { data = JSON.parse(safeGet(SEED_KEY)) || JSON.parse(JSON.stringify(SEED)); }
+catch(e) { data = JSON.parse(JSON.stringify(SEED)); }
+
+let currentAccId = safeGet('sciflow-acc-v07') || 'teacher_1';
+if (!ACCOUNTS.some(a => a.id === currentAccId)) currentAccId = 'teacher_1';
+let current = 'Главная';
+let editIndex = null;
+let calendarMonth = new Date(2026, 11, 1); // Декабрь 2026 (под ближайшие события демо)
+let selectedCalendarDate = '2026-12-03';
+
+function acc() { return ACCOUNTS.find(a => a.id === currentAccId) || ACCOUNTS[0]; }
+function save() { safeSet(SEED_KEY, JSON.stringify(data)); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function notify(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+/* ---- Strict Role-Based Data Filtering ---- */
+function visibleRows(section) {
+  const arr = (data[section] || []).map((r, i) => ({...r, _i: i}));
+  const a = acc();
+  if (a.role === 'Администратор' || a.role === 'Координатор по науке') return arr;
+  if (section === 'Конференции') return arr;
+  if (a.role === 'Преподаватель') {
+    if (section === 'Календарь') return arr.filter(r => r.owner === a.name || r.student === 'Общее');
+    return arr.filter(r => r.owner === a.name);
+  }
+  if (a.role === 'Студент') {
+    if (section === 'Календарь') return arr.filter(r => r.student === a.name || r.student === 'Общее' || r.owner === a.supervisor);
+    return arr.filter(r => r.student === a.name);
+  }
+  return arr;
+}
+
+function populateAccountSelect() {
+  const sel = document.getElementById('accountSelect');
+  sel.innerHTML = ACCOUNTS.map(a => `<option value="${a.id}" ${a.id === currentAccId ? 'selected' : ''}>${esc(a.selectLabel)}</option>`).join('');
+  document.getElementById('demoAccounts').innerHTML = ACCOUNTS.map(a => `
+    <button type="button" class="demo-acc-btn" onclick="switchAccount('${a.id}');closeLoginModal()">
+      <span><b>${esc(a.selectLabel)}</b><br><small class="muted">логин: ${esc(a.login)} · ${a.allowed.length} вкладок</small></span>
+      <span class="pill ${a.roleTag === 'teacher' ? '' : a.roleTag === 'coord' ? 'purple' : a.roleTag === 'admin' ? 'orange' : 'blue'}">${esc(a.role)}</span>
+    </button>`).join('');
+}
+
+function switchAccount(id) {
+  currentAccId = id;
+  safeSet('sciflow-acc-v07', id);
+  const a = acc();
+  if (!a.allowed.includes(current)) current = 'Главная';
+  populateAccountSelect();
+  render();
+  notify(`Аккаунт: ${a.name} (${a.role}) · доступно ${a.allowed.length} разделов`);
+}
+
+function renderSidebar() {
+  const a = acc();
+  document.getElementById('roleCard').innerHTML = `
+    <span class="rc-tag ${a.roleTag}">${esc(a.role)}</span>
+    <b>${esc(a.name)}</b>
+    <small>${esc(a.subtitle)}</small>
+  `;
+  const allowedSet = new Set(a.allowed);
+  document.getElementById('nav').innerHTML = ALL_SECTIONS
+    .filter(([name]) => allowedSet.has(name))
+    .map(([name, ico]) => {
+      const cnt = (name === 'Главная' || name === 'Аналитика' || name === 'Настройки' || name === 'Календарь')
+        ? ''
+        : (name === 'Уведомления'
+          ? `<span class="cnt">${notificationItems().filter(n => n.unread).length}</span>`
+          : `<span class="cnt">${visibleRows(name).length}</span>`);
+      return `<button class="${current === name ? 'active' : ''}" onclick="go('${name}')">
+        <span class="ico">${ico}</span><span class="navlabel">${esc(name)}</span>${cnt}
+      </button>`;
+    }).join('');
+}
+
+function go(section) {
+  if (!acc().allowed.includes(section)) {
+    notify('Раздел недоступен для вашей роли');
+    return;
+  }
+  current = section;
+  render();
+}
+
+function render() {
+  const a = acc();
+  if (!a.allowed.includes(current)) current = 'Главная';
+  renderSidebar();
+  const v = document.getElementById('view');
+  if (current === 'Главная') { v.innerHTML = dashboard(); return; }
+  if (current === 'Аналитика') { v.innerHTML = analytics(); return; }
+  if (current === 'Настройки') { v.innerHTML = settings(); return; }
+  if (current === 'Уведомления') { v.innerHTML = notificationsPage(); return; }
+  if (current === 'Календарь') { v.innerHTML = calendarPage(); return; }
+  v.innerHTML = listPage(current);
+}
+
+/* ---- Calendar & Notifications (scoped to current user!) ---- */
+function calendarEntries() {
+  const a = acc();
+  const out = [];
+  if (a.allowed.includes('Календарь'))
+    visibleRows('Календарь').forEach(x => out.push({...x, kind: x.status || 'Событие'}));
+  if (a.allowed.includes('Конференции'))
+    visibleRows('Конференции').forEach(x => out.push({...x, kind: 'Конференция'}));
+  if (a.allowed.includes('Консультации'))
+    visibleRows('Консультации').forEach(x => out.push({...x, kind: 'Консультация'}));
+  if (a.allowed.includes('Задачи и дедлайны'))
+    visibleRows('Задачи и дедлайны').filter(x => x.status !== 'Выполнена').forEach(x => out.push({...x, kind: 'Дедлайн'}));
+  return out.filter(x => x.date && /^\d{4}-\d{2}-\d{2}$/.test(x.date));
+}
+
+function notificationItems() {
+  const a = acc();
+  const today = '2026-11-29';
+  const items = [];
+  if (a.allowed.includes('Задачи и дедлайны')) {
+    visibleRows('Задачи и дедлайны').forEach(t => {
+      if (t.status === 'Выполнена') return;
+      const diff = Math.ceil((new Date(t.date + 'T12:00:00') - new Date(today + 'T12:00:00')) / 86400000);
+      if (diff <= 6) {
+        items.push({title: 'Приближается дедлайн', detail: `${t.name} · ${t.student} · до ${t.date}`, unread: true});
+      }
+    });
+  }
+  if (a.allowed.includes('Консультации')) {
+    visibleRows('Консультации').slice(0, 2).forEach(c => {
+      items.push({title: 'Консультация', detail: `${c.name} · ${c.student} · ${c.date}`, unread: c.status === 'Запланирована'});
+    });
+  }
+  if (a.role === 'Координатор по науке') {
+    const rev = visibleRows('Публикации').filter(p => p.status === 'На рецензии').length;
+    items.push({title: 'Сводка НИРС кафедры', detail: `${visibleRows('Публикации').length} публикаций в базе · ${rev} на рецензии`, unread: true});
+  }
+  if (a.role === 'Администратор') {
+    items.push({title: 'БД сервера кафедры активна', detail: `Учётных записей: ${data['Студенты'].length + data['Преподаватели'].length} · бэкап актуален`, unread: false});
+  }
+  if (!items.length) items.push({title: 'Всё под контролем', detail: 'Срочных уведомлений по вашим разделам нет.', unread: false});
+  return items;
+}
+
+function calendarWidget(full = false) {
+  const y = calendarMonth.getFullYear(), m = calendarMonth.getMonth();
+  const first = new Date(y, m, 1), offset = (first.getDay() + 6) % 7;
+  const days = new Date(y, m + 1, 0).getDate();
+  const entries = calendarEntries(), byDate = {};
+  entries.forEach(e => (byDate[e.date] ??= []).push(e));
+  const cells = Array(offset).fill('<span class="cal-empty"></span>');
+  for (let d = 1; d <= days; d++) {
+    const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const cls = ['cal-day', key === '2026-12-03' ? 'today' : '', key === selectedCalendarDate ? 'chosen' : ''].filter(Boolean).join(' ');
+    cells.push(`<button class="${cls}" onclick="selectCalendarDay('${key}')">${d}${byDate[key] ? '<i></i>' : ''}</button>`);
+  }
+  const chosen = byDate[selectedCalendarDate] || [];
+  const canAddCal = acc().canEdit.includes('Календарь');
+  return `<div class="panel ${full ? 'calendar-full' : ''}">
+    <div class="panelhead">
+      <div><h2>▦ Календарь</h2>${full ? '<p class="muted">Только события и сроки вашего кабинета</p>' : ''}</div>
+      <div class="cal-controls">
+        <button class="cal-arrow" onclick="shiftCalendar(-1)">‹</button>
+        <b>${calendarMonth.toLocaleDateString('ru-RU', {month:'long', year:'numeric'})}</b>
+        <button class="cal-arrow" onclick="shiftCalendar(1)">›</button>
+        ${full && canAddCal ? `<button class="btn sm" onclick="openAdd('Календарь')">＋</button>` : (!full && acc().allowed.includes('Календарь') ? `<button class="btn soft sm" onclick="go('Календарь')">Открыть</button>` : '')}
+      </div>
+    </div>
+    <div class="calendar-grid">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x => `<span class="weekday">${x}</span>`).join('')}${cells.join('')}</div>
+    <div class="cal-selected">
+      <b>${new Date(selectedCalendarDate + 'T12:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'long'})}</b>
+      ${chosen.length ? chosen.map(e => `<div class="cal-event"><span class="event-dot ${e.kind === 'Дедлайн' ? 'orange' : ''}"></span><span><b>${esc(e.name)}</b><small>${esc(e.kind)} · ${esc(e.owner || e.unit || '')}</small></span></div>`).join('') : '<p class="muted" style="margin:6px 0 0">На выбранную дату событий нет</p>'}
+    </div>
+  </div>`;
+}
+function selectCalendarDay(d) { selectedCalendarDate = d; render(); }
+function shiftCalendar(n) { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + n, 1); render(); }
+
+/* ---- Dashboard (adapts to every role!) ---- */
+function dashboard() {
+  const a = acc();
+  const projects = visibleRows('Проекты');
+  const tasks = visibleRows('Задачи и дедлайны').sort((x, y) => (x.date || '').localeCompare(y.date || ''));
+  const pubs = visibleRows('Публикации');
+  const students = visibleRows('Студенты');
+  const doneP = projects.filter(x => x.status === 'Завершён').length;
+  const activeP = projects.filter(x => x.status === 'В работе').length;
+  const reviewP = projects.filter(x => x.status === 'На проверке').length;
+  const planP = projects.filter(x => x.status === 'План').length;
+  const avgProg = projects.length ? Math.round(projects.reduce((s, p) => s + (Number(p.progress) || 0), 0) / projects.length) : 0;
+  const notices = notificationItems().slice(0, 4);
+
+  const kpiSet = a.role === 'Администратор' ? [
+    ['Студентов в БД', data['Студенты'].length, '♙'],
+    ['Преподавателей', data['Преподаватели'].length, '♟'],
+    ['Проектов в системе', data['Проекты'].length, '▣'],
+    ['Доступно ролей', '4 роли', '⚙']
+  ] : a.role === 'Координатор по науке' ? [
+    ['Всего работ КР/ВКР', projects.length, '▣'],
+    ['Публикаций кафедры', pubs.length, '▤'],
+    ['Активных студентов', students.length, '♙'],
+    ['Конференций', visibleRows('Конференции').length, '✦']
+  ] : a.role === 'Студент' ? [
+    ['Мои проекты / КР', projects.length, '▣'],
+    ['Открытые задачи', tasks.filter(t => t.status !== 'Выполнена').length, '✓'],
+    ['Мои публикации', pubs.length, '▤'],
+    ['Консультации', visibleRows('Консультации').length, '⚯']
+  ] : [
+    ['Мои студенты', students.length, '♙'],
+    ['Работы КР / ВКР', projects.length, '▣'],
+    ['Публикации группы', pubs.length, '▤'],
+    ['Открытые задачи', tasks.filter(t => t.status !== 'Выполнена').length, '✓']
+  ];
+
+  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short'}).replace('.', '');
+  const openTasks = tasks.filter(t => t.status !== 'Выполнена').slice(0, 4);
+  const doneTasks = tasks.filter(t => t.status === 'Выполнена').length;
+  const taskPct = tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0;
+
+  return `
+    <section class="welcome-hero">
+      <div>
+        <span class="eyebrow">SCIFLOW · ${esc(a.role)}</span>
+        <h1>Здравствуйте, ${esc(a.name)}!</h1>
+        <p>${esc(a.subtitle)}</p>
+        <div class="hero-chips">
+          <span class="today-chip">🔐 Логин: ${esc(a.login)}</span>
+          <span class="today-chip">📂 Доступно разделов: ${a.allowed.length} из ${ALL_SECTIONS.length}</span>
+        </div>
+      </div>
+      <div class="hero-orbit" aria-hidden="true">⚛</div>
+    </section>
+
+    <div class="scope-banner">
+      <span><b>Область видимости:</b> ${esc(a.scopeNote)}</span>
+      <button class="btn soft sm" onclick="openLoginModal()">Сменить роль / аккаунт</button>
+    </div>
+
+    <div class="kpis">
+      ${kpiSet.map(([label, val, ic]) => `<div class="kpi"><div class="kico">${ic}</div><div><strong>${esc(val)}</strong><small>${esc(label)}</small></div></div>`).join('')}
+    </div>
+
+    <div class="dashboard-layout">
+      <div class="dashboard-left">
+        ${a.allowed.includes('Календарь') ? calendarWidget(false) : `
+          <div class="panel">
+            <div class="panelhead"><h2>⚙ Состояние сервера кафедры</h2><button class="text-action" onclick="go('Настройки')">Настройки →</button></div>
+            <div class="statline"><span>СУБД (локальный сервер)</span><b style="color:var(--green)">Онлайн · 99.9%</b></div>
+            <div class="statline"><span>Авторизация (RBAC)</span><b>Активна (4 роли)</b></div>
+            <div class="statline"><span>Учётных записей</span><b>${data['Студенты'].length + data['Преподаватели'].length}</b></div>
+            <div class="statline"><span>Последний бэкап</span><b>Сегодня, 03:00</b></div>
+          </div>`}
+      </div>
+
+      <div class="dashboard-center">
+        ${a.allowed.includes('Задачи и дедлайны') ? `
+          <section class="panel">
+            <div class="panelhead"><h2>☑ Дедлайны и задачи</h2><button class="text-action" onclick="go('Задачи и дедлайны')">Все задачи →</button></div>
+            ${openTasks.map(t => `
+              <div class="taskrow">
+                <button class="task-check ${t.status === 'Выполнена' ? 'done' : ''}" onclick="toggleTaskDone(${t._i})" title="Отметить выполненной">${t.status === 'Выполнена' ? '✓' : ''}</button>
+                <div class="rowinfo"><b>${esc(t.name)}</b><small>До ${fmt(t.date)} · ${esc(t.student)}</small></div>
+                <span class="pill ${t.priority === 'Высокий' ? 'red' : t.priority === 'Средний' ? 'orange' : 'blue'}">${esc(t.priority || t.status)}</span>
+              </div>`).join('') || '<div class="empty">Все задачи выполнены!</div>'}
+            <div class="task-footer"><span>${doneTasks} из ${tasks.length} выполнено</span><span>${taskPct}%</span></div>
+            <div class="progress-track"><i style="width:${taskPct}%"></i></div>
+            ${a.canEdit.includes('Задачи и дедлайны') ? `<button class="btn soft" onclick="openAdd('Задачи и дедлайны')">＋ Выдать задачу</button>` : ''}
+          </section>` : `
+          <section class="panel">
+            <div class="panelhead"><h2>▣ Сводка работ кафедры</h2><button class="text-action" onclick="go('Проекты')">Все проекты →</button></div>
+            ${projects.slice(0, 4).map(p => `
+              <div class="taskrow">
+                <div class="rowinfo"><b>${esc(p.name)}</b><small>${esc(p.student)} · Рук.: ${esc(p.owner)}</small></div>
+                <span class="pill ${p.status === 'Завершён' ? 'purple' : p.status === 'На проверке' ? 'orange' : ''}">${p.progress}%</span>
+              </div>`).join('')}
+          </section>`}
+
+        <section class="panel">
+          <div class="panelhead">
+            <h2>◉ Прогресс работ</h2>
+            ${a.allowed.includes('Аналитика') ? `<button class="text-action" onclick="go('Аналитика')">Аналитика →</button>` : `<span class="muted">Средний прогресс</span>`}
+          </div>
+          <div class="activity-content">
+            <div class="activity-ring" data-value="${avgProg}%" style="background:conic-gradient(var(--blue) 0 ${avgProg * 3.6}deg,#e8edff ${avgProg * 3.6}deg 360deg)"></div>
+            <div class="activity-legend">
+              <div><span style="--dot:var(--purple)">Завершено</span><b>${doneP}</b></div>
+              <div><span style="--dot:var(--blue)">В работе</span><b>${activeP}</b></div>
+              <div><span style="--dot:var(--orange)">На проверке</span><b>${reviewP}</b></div>
+              <div><span style="--dot:#b9c6e5">План</span><b>${planP}</b></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="dashboard-right">
+        <section class="panel">
+          <div class="panelhead"><h2>🔔 Уведомления <span class="notif-count">${notices.filter(n => n.unread).length}</span></h2><button class="text-action" onclick="go('Уведомления')">Все →</button></div>
+          ${notices.map(n => `<div class="notice"><span class="notice-bullet ${n.unread ? 'orange' : ''}"></span><div><b>${esc(n.title)}</b><small>${esc(n.detail)}</small></div></div>`).join('')}
+        </section>
+
+        <section class="goal-card">
+          <h2>${a.role === 'Координатор по науке' ? 'Отчёт НИРС в 1 клик' : a.role === 'Администратор' ? 'Контроль доступа' : a.role === 'Студент' ? 'Запись на консультацию' : 'Быстрая выдача задания'}</h2>
+          <p>${a.role === 'Координатор по науке' ? 'Выгрузите сводную таблицу публикаций и работ кафедры в формате CSV без ручного сбора.' : a.role === 'Администратор' ? 'Добавляйте новых преподавателей и студентов в локальную базу сервера кафедры.' : a.role === 'Студент' ? 'Согласуйте встречу с научным руководителем или добавьте новую публикацию.' : 'Назначьте этап курсовой или дипломной работы любому вашему студенту.'}</p>
+          ${a.role === 'Координатор по науке'
+            ? `<button class="btn" onclick="exportCSV()">Скачать сводку CSV →</button>`
+            : a.role === 'Администратор'
+              ? `<button class="btn" onclick="openAdd('Преподаватели')">＋ Добавить преподавателя</button>`
+              : a.role === 'Студент'
+                ? `<button class="btn" onclick="openAdd('Консультации')">Записаться на консультацию →</button>`
+                : `<button class="btn" onclick="openAdd('Проекты')">＋ Новая работа КР/ВКР</button>`}
+        </section>
+      </div>
+    </div>`;
+}
+
+function toggleTaskDone(globalIdx) {
+  const t = data['Задачи и дедлайны'][globalIdx];
+  if (!t) return;
+  t.status = t.status === 'Выполнена' ? 'В работе' : 'Выполнена';
+  save(); render(); notify(`Статус задачи: ${t.status}`);
+}
+
+/* ---- Schemas & List Pages ---- */
+const SCHEMAS = {
+  'Проекты': [['name','Название работы / проекта','text'],['owner','Научный руководитель','text'],['student','Студент','text'],['unit','Направление / тип','text'],['status','Статус','select','План,В работе,На проверке,Завершён'],['progress','Прогресс, %','number']],
+  'Задачи и дедлайны': [['name','Название задачи','text'],['owner','Руководитель','text'],['student','Студент','text'],['unit','Проект','text'],['date','Дедлайн','date'],['priority','Приоритет','select','Высокий,Средний,Низкий'],['status','Статус','select','Ожидает,В работе,Выполнена']],
+  'Консультации': [['name','Тема консультации','text'],['owner','Преподаватель','text'],['student','Студент','text'],['unit','Аудитория / формат','text'],['date','Дата','date'],['status','Статус','select','Запланирована,Подтверждена,Завершена']],
+  'Публикации': [['name','Название публикации','text'],['owner','Руководитель','text'],['student','Автор (студент)','text'],['unit','Издание / форум','text'],['date','Год','text'],['status','Статус','select','Черновик,На рецензии,Опубликована']],
+  'Конференции': [['name','Название конференции','text'],['owner','Организатор','text'],['unit','Место / формат','text'],['date','Дата','date'],['status','Статус','select','Планируется,Регистрация открыта,Приём тезисов,Завершена']],
+  'Календарь': [['name','Название события','text'],['owner','Ответственный','text'],['unit','Место / формат','text'],['date','Дата','date'],['status','Тип','select','Мероприятие,Дедлайн,Встреча']],
+  'Студенты': [['name','ФИО студента','text'],['owner','Научный руководитель','text'],['unit','Курс / группа','text'],['date','Email','email'],['status','Статус','select','Активен,Выпускник']],
+  'Преподаватели': [['name','ФИО преподавателя','text'],['owner','Должность','text'],['unit','Кафедра','text'],['date','Email','email'],['status','Статус','select','Активен,В отпуске']]
+};
+
+function listPage(section) {
+  const a = acc();
+  const rows = visibleRows(section);
+  const q = (document.getElementById('globalSearch').value || '').toLowerCase();
+  const filtered = rows.filter(r => Object.values(r).join(' ').toLowerCase().includes(q));
+  const canAdd = a.canEdit.includes(section);
+  const canDel = a.canDelete.includes(section);
+  return `
+    <div class="pagehead">
+      <div><h1>${esc(section)}</h1><p>${esc(a.role)} (${esc(a.name)}) · показано ${filtered.length} записей</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${a.role === 'Координатор по науке' && section === 'Публикации' ? `<button class="btn soft" onclick="exportCSV()">Экспорт CSV</button>` : ''}
+        ${canAdd ? `<button class="btn" onclick="openAdd('${section}')">＋ Добавить</button>` : `<span class="pill blue">Режим просмотра</span>`}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="filters">
+        <input placeholder="Поиск в разделе..." oninput="filterTable(this)">
+        <select onchange="filterStatus(this)">
+          <option value="">Все статусы</option>
+          ${[...new Set(rows.map(x => x.status))].map(st => `<option>${esc(st)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Название / ФИО</th>
+              <th>${section === 'Преподаватели' ? 'Должность' : section === 'Конференции' ? 'Организатор' : 'Руководитель'}</th>
+              <th>${section === 'Студенты' || section === 'Преподаватели' || section === 'Конференции' ? 'Подразделение / место' : 'Студент / детали'}</th>
+              <th>Дата / контакт</th>
+              <th>Статус</th>
+              ${(canAdd || canDel) ? '<th>Действия</th>' : ''}
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            ${filtered.map(r => `
+              <tr data-search="${esc(Object.values(r).join(' ').toLowerCase())}" data-status="${esc(r.status)}">
+                <td><b>${esc(r.name)}</b>${section === 'Проекты' ? `<div class="muted">${Number(r.progress) || 0}% готовности</div>` : ''}</td>
+                <td>${esc(r.owner || '—')}</td>
+                <td>${esc(r.student && r.student !== '—' && r.student !== 'Общее' && section !== 'Студенты' ? r.student + ' · ' + (r.unit || '') : (r.unit || '—'))}</td>
+                <td>${esc(r.date || '—')}</td>
+                <td><span class="pill ${/план|реценз|ожида|чернов/i.test(r.status) ? 'orange' : /заверш|опублик|выполн/i.test(r.status) ? 'purple' : ''}">${esc(r.status)}</span></td>
+                ${(canAdd || canDel) ? `<td>
+                  ${canAdd ? `<button class="btn soft sm" onclick="editRecord('${section}',${r._i})">Изм.</button> ` : ''}
+                  ${canDel ? `<button class="btn danger sm" onclick="deleteRecord('${section}',${r._i})">Удалить</button>` : ''}
+                </td>` : ''}
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${filtered.length ? '' : '<div class="empty">Записей по текущему фильтру нет.</div>'}
+    </div>`;
+}
+
+function calendarPage() {
+  const entries = calendarEntries().sort((a, b) => a.date.localeCompare(b.date));
+  return `
+    <div class="pagehead">
+      <div><h1>Календарь</h1><p>Персональные события, консультации и дедлайны (${esc(acc().name)})</p></div>
+      ${acc().canEdit.includes('Календарь') ? `<button class="btn" onclick="openAdd('Календарь')">＋ Добавить событие</button>` : ''}
+    </div>
+    ${calendarWidget(true)}
+    <div class="panel content">
+      <div class="panelhead"><h2>Все запланированные записи</h2><span class="muted">${entries.length} записей</span></div>
+      ${entries.map(e => `<div class="eventrow"><div class="datechip blue"><b>${e.date.slice(8, 10)}</b>${new Date(e.date + 'T12:00:00').toLocaleDateString('ru-RU', {month:'short'})}</div><div class="rowinfo"><b>${esc(e.name)}</b><small>${esc(e.kind)} · ${esc(e.owner || e.unit || '')}</small></div></div>`).join('') || '<div class="empty">Событий нет</div>'}
+    </div>`;
+}
+
+function notificationsPage() {
+  const ns = notificationItems();
+  return `
+    <div class="pagehead">
+      <div><h1>Уведомления</h1><p>Актуальные события для аккаунта ${esc(acc().name)}</p></div>
+      <button class="btn soft" onclick="notify('Все уведомления отмечены просмотренными')">Отметить просмотренными</button>
+    </div>
+    <div class="panel">
+      ${ns.map(n => `<div class="notice"><span class="notice-bullet ${n.unread ? 'orange' : ''}"></span><div><b>${esc(n.title)}</b><small>${esc(n.detail)}</small></div></div>`).join('')}
+    </div>`;
+}
+
+function analytics() {
+  const p = visibleRows('Проекты');
+  const pubs = visibleRows('Публикации');
+  const done = p.filter(x => x.status === 'Завершён').length;
+  const active = p.filter(x => x.status === 'В работе').length;
+  const review = p.filter(x => x.status === 'На проверке').length;
+  const plan = p.filter(x => x.status === 'План').length;
+  const pc = p.length ? Math.round(done / p.length * 100) : 0;
+
+  // Breakdown by supervisor
+  const bySup = {};
+  p.forEach(x => { bySup[x.owner] = (bySup[x.owner] || 0) + 1; });
+
+  return `
+    <div class="pagehead">
+      <div><h1>Аналитика НИРС кафедры</h1><p>Сводные показатели по преподавателям, работам и публикациям</p></div>
+      <button class="btn" onclick="exportCSV()">Экспорт отчёта CSV</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kico">▣</div><div><strong>${p.length}</strong><small>Всего работ КР/ВКР</small></div></div>
+      <div class="kpi"><div class="kico">▤</div><div><strong>${pubs.length}</strong><small>Публикаций</small></div></div>
+      <div class="kpi"><div class="kico">♙</div><div><strong>${visibleRows('Студенты').length}</strong><small>Студентов</small></div></div>
+      <div class="kpi"><div class="kico">♟</div><div><strong>${data['Преподаватели'].length}</strong><small>Преподавателей</small></div></div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <div class="panelhead"><h2>Статусы научных работ</h2></div>
+        <div class="analytics-ring">
+          <div class="activity-ring" data-value="${pc}%" style="background:conic-gradient(var(--green) 0 ${pc * 3.6}deg,#e8edf6 ${pc * 3.6}deg 360deg)"></div>
+          <div class="activity-legend">
+            <div><span style="--dot:var(--green)">Завершено</span><b>${done}</b></div>
+            <div><span style="--dot:var(--blue)">В работе</span><b>${active}</b></div>
+            <div><span style="--dot:var(--orange)">На проверке</span><b>${review}</b></div>
+            <div><span style="--dot:var(--purple)">План</span><b>${plan}</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h2>Нагрузка по научным руководителям</h2></div>
+        ${Object.entries(bySup).map(([sup, cnt]) => {
+          const pct = Math.round(cnt / Math.max(1, p.length) * 100);
+          return `<div class="statline"><span>${esc(sup)}</span><b>${cnt} работ (${pct}%)</b></div><div class="bar"><i style="width:${pct}%"></i></div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function settings() {
+  return `
+    <div class="pagehead"><div><h1>Настройки сервера и прав доступа</h1><p>Раздел доступен только роли «Администратор»</p></div></div>
+    <div class="two">
+      <div class="panel">
+        <div class="panelhead"><h2>Инфраструктура БД</h2></div>
+        <div class="statline"><span>Размещение БД</span><b>Сервер кафедры (on-premise)</b></div>
+        <div class="statline"><span>Авторизация</span><b>Логин + пароль · RBAC</b></div>
+        <div class="statline"><span>Версия платформы</span><b>SciFlow v0.7</b></div>
+        <div class="statline"><span>Зарегистрировано ролей</span><b>4 (Студент, Преподаватель, Координатор, Админ)</b></div>
+        <div style="margin-top:14px">
+          <button class="btn danger" onclick="if(confirm('Сбросить демо-данные к исходным?')){safeRemove(SEED_KEY);location.reload()}">Сбросить демо-данные</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h2>Матрица доступа по ролям</h2></div>
+        ${ACCOUNTS.map(a => `<div class="statline"><span><b>${esc(a.selectLabel)}</b></span><span class="muted">${a.allowed.length} вкладок</span></div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ---- CRUD Helpers & CSV Export ---- */
+function filterTable(el) {
+  const q = el.value.toLowerCase();
+  document.querySelectorAll('#tbody tr').forEach(r => r.style.display = r.dataset.search.includes(q) ? '' : 'none');
+}
+function filterStatus(el) {
+  document.querySelectorAll('#tbody tr').forEach(r => r.style.display = (!el.value || r.dataset.status === el.value) ? '' : 'none');
+}
+function openAdd(s) {
+  if (!acc().canEdit.includes(s)) { notify('Нет прав на добавление в этот раздел'); return; }
+  editIndex = null;
+  const a = acc();
+  const defaults = {};
+  if (a.role === 'Преподаватель') defaults.owner = a.name;
+  if (a.role === 'Студент') { defaults.student = a.name; defaults.owner = a.supervisor; }
+  openForm(s, defaults);
+}
+function editRecord(s, idx) {
+  if (!acc().canEdit.includes(s)) return;
+  editIndex = idx;
+  openForm(s, data[s][idx]);
+}
+function openForm(s, obj) {
+  document.getElementById('modalTitle').textContent = (editIndex === null ? 'Добавить: ' : 'Изменить: ') + s;
+  document.getElementById('formFields').innerHTML = SCHEMAS[s].map(([key, label, type, opts]) => `
+    <div class="field ${key === 'name' ? 'full' : ''}">
+      <label>${label}</label>
+      ${type === 'select'
+        ? `<select name="${key}">${opts.split(',').map(o => `<option ${obj[key] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+        : `<input name="${key}" type="${type}" value="${esc(obj[key] ?? '')}" ${key === 'progress' ? 'min="0" max="100"' : ''} required>`}
+    </div>`).join('');
+  document.getElementById('recordForm').dataset.section = s;
+  document.getElementById('modalback').classList.add('open');
+}
+function closeModal() { document.getElementById('modalback').classList.remove('open'); }
+document.getElementById('recordForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target), o = {}, s = e.target.dataset.section;
+  SCHEMAS[s].forEach(([k]) => o[k] = f.get(k));
+  if (s === 'Студенты') o.student = o.name;
+  if (s === 'Конференции' || s === 'Календарь') o.student = o.student || 'Общее';
+  if (!data[s]) data[s] = [];
+  if (editIndex === null) data[s].push(o); else data[s][editIndex] = o;
+  save(); closeModal(); render(); notify('Запись сохранена');
+});
+function deleteRecord(s, idx) {
+  if (!acc().canDelete.includes(s)) return;
+  if (!confirm('Удалить эту запись?')) return;
+  data[s].splice(idx, 1);
+  save(); render(); notify('Запись удалена');
+}
+function exportCSV() {
+  const rows = [['Название публикации','Руководитель','Студент','Издание','Год','Статус'],
+    ...visibleRows('Публикации').map(p => [p.name, p.owner, p.student, p.unit, p.date, p.status])];
+  const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8;'}));
+  a.download = 'SciFlow_НИРС_сводка.csv';
+  a.click();
+  notify('Сводка НИРС выгружена в CSV');
+}
+
+/* ---- Demo Auth Modal ---- */
+function openLoginModal() { document.getElementById('loginModal').classList.add('open'); }
+function closeLoginModal() { document.getElementById('loginModal').classList.remove('open'); }
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const login = document.getElementById('loginUser').value.trim().toLowerCase();
+  const found = ACCOUNTS.find(a => a.login === login);
+  if (!found) { notify('Неизвестный логин. Выберите демо-аккаунт ниже.'); return; }
+  switchAccount(found.id);
+  closeLoginModal();
+});
+
+document.getElementById('accountSelect').addEventListener('change', e => switchAccount(e.target.value));
+document.getElementById('globalSearch').addEventListener('input', () => {
+  if (current !== 'Главная' && SCHEMAS[current]) render();
+});
+function toggleTheme() { document.body.classList.toggle('night'); }
+
+populateAccountSelect();
+render();
+</script>
+</body>
+</html>
